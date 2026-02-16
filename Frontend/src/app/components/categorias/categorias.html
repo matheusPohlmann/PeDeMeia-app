@@ -1,0 +1,95 @@
+<div class="categorias-container">
+  <nav class="navbar">
+    <div class="nav-brand" (click)="navegarPara('/dashboard')" style="cursor: pointer;">
+      <img src="icons/logo.png" alt="Logo Pé de Meia" class="logo">
+      <h2>Pé de Meia</h2>
+    </div>
+    <div class="nav-menu">
+      <a (click)="navegarPara('/transacoes')">Transações</a>
+      <a (click)="navegarPara('/metas')">Metas</a>
+      <a (click)="navegarPara('/perfil')">Perfil</a>
+      <app-theme-toggle></app-theme-toggle>
+      <a (click)="logout()" class="logout">Sair</a>
+    </div>
+  </nav>
+
+  <div class="content">
+    <div class="header">
+      <h1>Minhas Categorias</h1>
+      <button class="btn-primary" (click)="abrirModalNova()">
+        + Nova Categoria
+      </button>
+    </div>
+
+    <div class="categorias-grid">
+      <div class="categoria-card" *ngFor="let cat of categorias" 
+           [class.receita]="cat.tipo === 'receita'"
+           [class.despesa]="cat.tipo === 'despesa'">
+        <div class="categoria-info">
+          <span class="categoria-icone">{{ cat.icone || '📋' }}</span>
+          <div class="categoria-detalhes">
+            <h3>{{ cat.nome }}</h3>
+            <span class="categoria-tipo">{{ cat.tipo === 'receita' ? '💰 Receita' : '💸 Despesa' }}</span>
+          </div>
+        </div>
+        <div class="categoria-acoes">
+          <button class="btn-editar" (click)="abrirModalEditar(cat)" title="Editar">
+            ✏️
+          </button>
+          <button class="btn-excluir" (click)="excluir(cat)" title="Excluir">
+            🗑️
+          </button>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="categorias.length === 0">
+        <p>Nenhuma categoria personalizada criada</p>
+        <button class="btn-primary" (click)="abrirModalNova()">
+          Criar Primeira Categoria
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" *ngIf="mostrarModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>{{ modoEdicao ? 'Editar Categoria' : 'Nova Categoria' }}</h3>
+      <button class="btn-close" (click)="fecharModal()">✕</button>
+    </div>
+    
+    <form [formGroup]="categoriaForm" (ngSubmit)="salvar()">
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Nome da Categoria</label>
+          <input type="text" formControlName="nome" placeholder="Ex: Pets, Viagens, etc." autofocus>
+        </div>
+
+        <div class="form-group">
+          <label>Ícone (Emoji) - Opcional</label>
+          <input type="text" formControlName="icone" placeholder="Ex: 🐕 🏖️ 🎮" maxlength="4">
+          <small>Dica: Use emojis como 🐕 🏖️ 🎮 ✈️ 🍕 💊 🚗 ou deixe em branco</small>
+        </div>
+
+        <div class="form-group">
+          <label>Tipo</label>
+          <select formControlName="tipo">
+            <option value="receita">💰 Receita</option>
+            <option value="despesa">💸 Despesa</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="fecharModal()">
+          Cancelar
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="!categoriaForm.valid">
+          {{ modoEdicao ? 'Salvar Alterações' : 'Criar Categoria' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

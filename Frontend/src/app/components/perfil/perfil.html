@@ -1,0 +1,105 @@
+<div class="perfil-container">
+  <nav class="navbar">
+    <div class="nav-brand" (click)="navegarPara('/dashboard')" style="cursor: pointer;">
+      <img src="icons/logo.png" alt="Logo Pé de Meia" class="logo">
+      <h2>Pé de Meia</h2>
+    </div>
+    <div class="nav-menu">
+      <a (click)="navegarPara('/transacoes')">Transações</a>
+      <a (click)="navegarPara('/metas')">Metas</a>
+      <a (click)="navegarPara('/perfil')">Perfil</a>
+      <app-theme-toggle></app-theme-toggle>
+      <a (click)="logout()" class="logout">Sair</a>
+    </div>
+  </nav>
+
+  <div class="content">
+    <div class="header">
+      <h1>Meu Perfil</h1>
+      <p>Gerencie suas informações pessoais</p>
+    </div>
+
+    <div class="alert-success" *ngIf="mensagemSucesso">
+      ✓ {{ mensagemSucesso }}
+    </div>
+
+    <div class="alert-error" *ngIf="mensagemErro">
+      ✗ {{ mensagemErro }}
+    </div>
+
+    <div class="perfil-card">
+      <h2>Informações Pessoais</h2>
+      <form [formGroup]="perfilForm" (ngSubmit)="salvarPerfil()">
+        <div class="form-group">
+          <label>Nome Completo</label>
+          <input type="text" formControlName="nomeCompleto" placeholder="Seu nome completo">
+          <span class="error" *ngIf="perfilForm.get('nomeCompleto')?.invalid && perfilForm.get('nomeCompleto')?.touched">
+            Nome é obrigatório
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>E-mail</label>
+          <input type="email" formControlName="email" placeholder="seu@email.com">
+          <span class="error" *ngIf="perfilForm.get('email')?.invalid && perfilForm.get('email')?.touched">
+            E-mail válido é obrigatório
+          </span>
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="!perfilForm.valid">
+          Salvar Alterações
+        </button>
+      </form>
+    </div>
+
+    <div class="perfil-card">
+      <div class="card-header">
+        <h2>Segurança</h2>
+        <button class="btn-secondary" (click)="toggleAlterarSenha()">
+          {{ mostrarAlterarSenha ? 'Cancelar' : 'Alterar Senha' }}
+        </button>
+      </div>
+
+      <form [formGroup]="senhaForm" (ngSubmit)="alterarSenha()" *ngIf="mostrarAlterarSenha">
+        <div class="form-group">
+          <label>Senha Atual</label>
+          <input type="password" formControlName="senhaAtual" placeholder="Digite sua senha atual">
+        </div>
+
+        <div class="form-group">
+          <label>Nova Senha</label>
+          <input type="password" formControlName="novaSenha" placeholder="Digite a nova senha">
+          <span class="error" *ngIf="senhaForm.get('novaSenha')?.invalid && senhaForm.get('novaSenha')?.touched">
+            Senha deve ter no mínimo 6 caracteres
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>Confirmar Nova Senha</label>
+          <input type="password" formControlName="confirmarSenha" placeholder="Confirme a nova senha">
+          <span class="error" *ngIf="senhaForm.errors?.['senhasDiferentes'] && senhaForm.get('confirmarSenha')?.touched">
+            As senhas não coincidem
+          </span>
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="!senhaForm.valid">
+          Alterar Senha
+        </button>
+      </form>
+
+      <p class="info-text" *ngIf="!mostrarAlterarSenha">
+        Clique em "Alterar Senha" para modificar sua senha de acesso
+      </p>
+    </div>
+
+    <div class="perfil-card">
+      <h2>Ajuda</h2>
+      <p class="info-text">
+        Precisa de ajuda? Reveja o tutorial de boas-vindas para conhecer todas as funcionalidades do sistema.
+      </p>
+      <button class="btn-secondary" (click)="reiniciarTutorial()">
+        🎓 Ver Tutorial Novamente
+      </button>
+    </div>
+  </div>
+</div>

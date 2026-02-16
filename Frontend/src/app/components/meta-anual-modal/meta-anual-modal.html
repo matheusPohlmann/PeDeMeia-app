@@ -1,0 +1,91 @@
+<div class="modal-overlay">
+  <div class="modal-content">
+    <!-- Primeira vez -->
+    <div *ngIf="tipo === 'primeira'" class="modal-body">
+      <div class="modal-icon">🎯</div>
+      <h2>Defina sua Meta Anual de Economia</h2>
+      <p class="subtitle">Quanto você deseja economizar em {{ anoAtual }}?</p>
+      
+      <form [formGroup]="metaForm" (ngSubmit)="salvar()">
+        <div class="form-group">
+          <label>Valor da Meta Anual</label>
+          <div class="valor-input">
+            <span class="currency">R$</span>
+            <input 
+              type="text" 
+              formControlName="valorAlvo" 
+              placeholder="0,00" 
+              (input)="formatarValor($event)"
+              maxlength="15"
+              autofocus>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <p>💡 Dica: Defina uma meta realista baseada na sua renda mensal. Uma boa prática é economizar entre 10% e 30% da sua renda.</p>
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="!metaForm.valid">
+          Definir Meta
+        </button>
+      </form>
+    </div>
+
+    <!-- Revisão anual -->
+    <div *ngIf="tipo === 'revisao'" class="modal-body">
+      <div class="modal-icon" [class.success]="metaAtingida" [class.warning]="!metaAtingida">
+        {{ metaAtingida ? '🎉' : '📊' }}
+      </div>
+      
+      <h2 *ngIf="metaAtingida">Parabéns! Meta Atingida!</h2>
+      <h2 *ngIf="!metaAtingida">Revisão Anual</h2>
+      
+      <div class="resultado-ano" *ngIf="metaAnterior">
+        <div class="resultado-item">
+          <span class="label">Meta {{ anoAtual - 1 }}:</span>
+          <span class="value">R$ {{ metaAnterior.valorAlvo | number:'1.2-2' }}</span>
+        </div>
+        <div class="resultado-item">
+          <span class="label">Economizado:</span>
+          <span class="value" [class.success]="metaAtingida" [class.danger]="!metaAtingida">
+            R$ {{ saldoAcumulado | number:'1.2-2' }}
+          </span>
+        </div>
+        <div class="resultado-item percentual">
+          <span class="label">Percentual:</span>
+          <span class="value" [class.success]="metaAtingida" [class.danger]="!metaAtingida">
+            {{ ((saldoAcumulado / metaAnterior.valorAlvo) * 100) | number:'1.0-0' }}%
+          </span>
+        </div>
+      </div>
+
+      <div class="mensagem-motivacional" *ngIf="metaAtingida">
+        <p>🌟 Você conseguiu! Continue assim e defina uma nova meta para {{ anoAtual }}!</p>
+      </div>
+
+      <div class="mensagem-motivacional warning" *ngIf="!metaAtingida">
+        <p>💪 Não desanime! Cada passo conta. Vamos definir uma nova meta para {{ anoAtual }}!</p>
+      </div>
+
+      <form [formGroup]="metaForm" (ngSubmit)="salvar()">
+        <div class="form-group">
+          <label>Meta para {{ anoAtual }}</label>
+          <div class="valor-input">
+            <span class="currency">R$</span>
+            <input 
+              type="text" 
+              formControlName="valorAlvo" 
+              placeholder="0,00" 
+              (input)="formatarValor($event)"
+              maxlength="15"
+              autofocus>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="!metaForm.valid">
+          Definir Nova Meta
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

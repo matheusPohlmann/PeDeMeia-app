@@ -1,0 +1,124 @@
+<div class="transacoes-container">
+  <nav class="navbar">
+    <div class="nav-brand" (click)="navegarPara('/dashboard')" style="cursor: pointer;">
+      <img src="icons/logo.png" alt="Logo Pé de Meia" class="logo">
+      <h2>Pé de Meia</h2>
+    </div>
+    <div class="nav-menu">
+      <a (click)="navegarPara('/transacoes')">Transações</a>
+      <a (click)="navegarPara('/metas')">Metas</a>
+      <a (click)="navegarPara('/perfil')">Perfil</a>
+      <app-theme-toggle></app-theme-toggle>
+      <a (click)="logout()" class="logout">Sair</a>
+    </div>
+  </nav>
+
+  <div class="content">
+    <div class="header">
+      <h1>Transações</h1>
+      <div class="header-actions">
+        <button class="btn-secondary" (click)="navegarPara('/categorias')">
+          📋 Gerenciar Categorias
+        </button>
+        <button class="btn-primary" (click)="toggleForm()">
+          {{ mostrarForm ? 'Cancelar' : '+ Nova Transação' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="form-card" *ngIf="mostrarForm">
+      <form [formGroup]="transacaoForm" (ngSubmit)="salvar()">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Descrição</label>
+            <input type="text" formControlName="descricao" placeholder="Ex: Supermercado">
+          </div>
+
+          <div class="form-group">
+            <label>Valor</label>
+            <div class="valor-input">
+              <span class="currency">R$</span>
+              <input 
+                type="text" 
+                formControlName="valor" 
+                placeholder="0,00" 
+                (input)="formatarValor($event)"
+                (keypress)="apenasNumeros($event)"
+                maxlength="15">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Data (DD/MM/AAAA)</label>
+            <input 
+              type="date" 
+              formControlName="data"
+              lang="pt-BR">
+          </div>
+
+          <div class="form-group">
+            <label>Categoria</label>
+            <select formControlName="categoria">
+              <option value="" disabled>Selecione uma categoria</option>
+              <optgroup label="✨ Minhas Categorias" *ngIf="categoriasPersonalizadas.length > 0">
+                <option *ngFor="let cat of categoriasPersonalizadas" [value]="'custom_' + cat.id">
+                  {{ cat.icone || '📋' }} {{ cat.nome }}
+                </option>
+              </optgroup>
+              <optgroup label="💰 Receitas">
+                <option *ngFor="let cat of categoriasReceita" [value]="cat.value">
+                  {{ cat.icon }} {{ cat.label }}
+                </option>
+              </optgroup>
+              <optgroup label="💸 Despesas">
+                <option *ngFor="let cat of categoriasDespesa" [value]="cat.value">
+                  {{ cat.icon }} {{ cat.label }}
+                </option>
+              </optgroup>
+              <optgroup label="🏦 Guardar">
+                <option *ngFor="let cat of categoriasGuardado" [value]="cat.value">
+                  {{ cat.icon }} {{ cat.label }}
+                </option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="!transacaoForm.valid">
+          Salvar
+        </button>
+      </form>
+    </div>
+
+    <div class="transacoes-list">
+      <div class="transacao-item" *ngFor="let t of transacoes" 
+           [class.receita]="isTransacaoReceita(t)"
+           [class.despesa]="!isTransacaoReceita(t) && !isTransacaoGuardado(t)"
+           [class.guardado]="isTransacaoGuardado(t)">
+        <div class="transacao-info">
+          <div class="categoria-badge">
+            <span class="icon">{{ getCategoriaInfo(t).icon }}</span>
+            <span class="categoria-nome">{{ getCategoriaInfo(t).label }}</span>
+          </div>
+          <h3>{{ t.descricao }}</h3>
+          <p class="data">{{ formatarData(t.data.toString()) }}</p>
+        </div>
+        <div class="transacao-actions">
+          <span class="valor" 
+                [class.receita]="isTransacaoReceita(t)" 
+                [class.despesa]="!isTransacaoReceita(t) && !isTransacaoGuardado(t)"
+                [class.guardado]="isTransacaoGuardado(t)">
+            {{ isTransacaoReceita(t) ? '+' : '-' }} R$ {{ formatarMoeda(t.valor) }}
+          </span>
+          <button class="btn-delete" (click)="deletar(t.id)">🗑️</button>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="transacoes.length === 0">
+        <p>Nenhuma transação cadastrada</p>
+      </div>
+    </div>
+  </div>
+</div>

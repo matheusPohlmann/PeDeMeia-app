@@ -1,0 +1,238 @@
+<div class="dashboard-container">
+  <!-- Modal de Meta Anual -->
+  <app-meta-anual-modal 
+    *ngIf="mostrarModalMetaAnual"
+    [tipo]="tipoModalMeta"
+    [metaAnterior]="metaAnterior"
+    [saldoAcumulado]="saldoAcumuladoAno"
+    (metaCriada)="onMetaCriada()">
+  </app-meta-anual-modal>
+
+  <nav class="navbar">
+    <div class="nav-brand" (click)="navegarPara('/dashboard')" style="cursor: pointer;">
+      <img src="icons/logo.png" alt="Logo Pé de Meia" class="logo">
+      <h2>Pé de Meia</h2>
+    </div>
+    <div class="nav-menu">
+      <a (click)="navegarPara('/transacoes')">Transações</a>
+      <a (click)="navegarPara('/metas')">Metas</a>
+      <a (click)="navegarPara('/perfil')">Perfil</a>
+      <app-theme-toggle></app-theme-toggle>
+      <a (click)="logout()" class="logout">Sair</a>
+    </div>
+  </nav>
+
+  <div class="content">
+    <div class="header">
+      <div class="header-content">
+        <div>
+          <h1>Olá, {{ nomeUsuario }}!</h1>
+          <p>Resumo financeiro de <strong>{{ mesAtual }}</strong></p>
+        </div>
+        <div class="header-actions">
+          <div class="filtro-mes">
+            <select [(ngModel)]="mesSelecionado" (change)="onFiltroChange()" class="select-mes">
+              <option *ngFor="let mes of meses" [value]="mes.valor">{{ mes.nome }}</option>
+            </select>
+            <select [(ngModel)]="anoSelecionado" (change)="onFiltroChange()" class="select-ano">
+              <option *ngFor="let ano of anos" [value]="ano">{{ ano }}</option>
+            </select>
+          </div>
+          <button class="btn-export" (click)="exportarParaExcel()" *ngIf="resumo && (resumo.totalReceitas > 0 || resumo.totalDespesas > 0)">
+            📊 Exportar para Excel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards" *ngIf="resumo">
+      <div class="card receitas">
+        <div class="card-icon">💰</div>
+        <div class="card-content">
+          <h3>Receitas</h3>
+          <p class="value">R$ {{ resumo.totalReceitas | number:'1.2-2' }}</p>
+        </div>
+      </div>
+
+      <div class="card despesas">
+        <div class="card-icon">💸</div>
+        <div class="card-content">
+          <h3>Despesas</h3>
+          <p class="value">R$ {{ resumo.totalDespesas | number:'1.2-2' }}</p>
+        </div>
+      </div>
+
+      <div class="card saldo" [class.negativo]="resumo.saldo < 0" (click)="abrirModalGuardar()" style="cursor: pointer;" title="Clique para guardar dinheiro">
+        <div class="card-icon">💵</div>
+        <div class="card-content">
+          <h3>Saldo</h3>
+          <p class="value">R$ {{ resumo.saldo | number:'1.2-2' }}</p>
+        </div>
+      </div>
+
+      <div class="card guardado" (click)="abrirModalRetirar()" style="cursor: pointer;" title="Clique para retirar dinheiro guardado">
+        <div class="card-icon">🏦</div>
+        <div class="card-content">
+          <h3>Guardado</h3>
+          <p class="value">R$ {{ dinheiroGuardado | number:'1.2-2' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráficos -->
+    <div class="charts-grid" *ngIf="resumo && temDados()">
+      <div class="chart-card">
+        <h3>Receitas vs Despesas (Mês Atual)</h3>
+        <div class="chart-container">
+          <canvas #receitaDespesaChart></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>{{ metaAnual ? 'Meta Anual: ' + metaAnual.descricao : 'Dinheiro Guardado no Ano' }}</h3>
+        <div class="chart-container meta-chart">
+          <canvas #metaAnualChart></canvas>
+          <div class="chart-center-text" *ngIf="metaAnual">
+            <div class="percentual">{{ ((dinheiroGuardado / metaAnual.valorAlvo) * 100) | number:'1.0-0' }}%</div>
+            <div class="label">Atingido</div>
+          </div>
+          <div class="chart-center-text" *ngIf="!metaAnual">
+            <div class="percentual">R$ {{ dinheiroGuardado | number:'1.2-2' }}</div>
+            <div class="label">Guardado</div>
+          </div>
+        </div>
+        <div class="meta-info" *ngIf="metaAnual">
+          <div class="meta-item">
+            <span class="meta-label">Guardado:</span>
+            <span class="meta-value success">R$ {{ dinheiroGuardado | number:'1.2-2' }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Meta:</span>
+            <span class="meta-value">R$ {{ metaAnual.valorAlvo | number:'1.2-2' }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Faltam:</span>
+            <span class="meta-value danger">R$ {{ (metaAnual.valorAlvo - dinheiroGuardado) | number:'1.2-2' }}</span>
+          </div>
+        </div>
+        <div class="meta-info" *ngIf="!metaAnual">
+          <div class="meta-item">
+            <span class="meta-label">Total guardado:</span>
+            <span class="meta-value success">R$ {{ dinheiroGuardado | number:'1.2-2' }}</span>
+          </div>
+          <div class="meta-item">
+            <button class="btn-criar-meta" (click)="navegarPara('/metas')">
+              🎯 Criar Meta Anual
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mensagem quando não há dados -->
+    <div class="empty-state-dados" *ngIf="resumo && !temDados()">
+      <div class="empty-icon">📊</div>
+      <h3>Nenhum dado encontrado</h3>
+      <p>Não existem transações para <strong>{{ mesAtual }}</strong></p>
+      <button class="btn-primary" (click)="navegarPara('/transacoes')">
+        + Adicionar Transação
+      </button>
+    </div>
+
+    <!-- Gastos por Categoria -->
+    <div class="categorias-section" *ngIf="categorias.length > 0">
+      <h2>Gastos por Categoria</h2>
+      <div class="categorias-list">
+        <div class="categoria-item" *ngFor="let cat of categorias">
+          <span class="categoria-nome">{{ cat.categoria }}</span>
+          <span class="categoria-valor">R$ {{ cat.total | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!resumo">
+      <p>Carregando dados...</p>
+    </div>
+  </div>
+
+  <!-- Modal Guardar Dinheiro -->
+  <div class="modal-overlay" *ngIf="mostrarModalGuardar">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>💰 Guardar Dinheiro</h3>
+        <button class="btn-close" (click)="fecharModalGuardar()">✕</button>
+      </div>
+      
+      <div class="modal-body">
+        <p class="modal-info">Quanto do seu saldo você deseja guardar para sua meta?</p>
+        <div class="saldo-disponivel">
+          <span>Saldo disponível:</span>
+          <strong>R$ {{ resumo?.saldo | number:'1.2-2' }}</strong>
+        </div>
+        <div class="form-group">
+          <label>Valor a guardar</label>
+          <div class="valor-input">
+            <span class="currency">R$</span>
+            <input 
+              type="number" 
+              [(ngModel)]="valorGuardar" 
+              placeholder="0,00"
+              min="0"
+              [max]="resumo?.saldo || 0"
+              step="0.01">
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="fecharModalGuardar()">
+          Cancelar
+        </button>
+        <button type="button" class="btn-primary" (click)="guardarDinheiro()" [disabled]="valorGuardar <= 0">
+          Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Retirar Dinheiro -->
+  <div class="modal-overlay" *ngIf="mostrarModalRetirar">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>🏦 Retirar Dinheiro Guardado</h3>
+        <button class="btn-close" (click)="fecharModalRetirar()">✕</button>
+      </div>
+      
+      <div class="modal-body">
+        <p class="modal-info">Quanto você deseja retirar do dinheiro guardado?</p>
+        <div class="saldo-disponivel">
+          <span>Dinheiro guardado:</span>
+          <strong>R$ {{ dinheiroGuardado | number:'1.2-2' }}</strong>
+        </div>
+        <div class="form-group">
+          <label>Valor a retirar</label>
+          <div class="valor-input">
+            <span class="currency">R$</span>
+            <input 
+              type="number" 
+              [(ngModel)]="valorRetirar" 
+              placeholder="0,00"
+              min="0"
+              [max]="dinheiroGuardado"
+              step="0.01">
+          </div>
+        </div>
+        <p class="modal-info-small">O valor será adicionado como receita no mês atual ({{ mesAtual }})</p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="fecharModalRetirar()">
+          Cancelar
+        </button>
+        <button type="button" class="btn-primary" (click)="retirarDinheiro()" [disabled]="valorRetirar <= 0">
+          Retirar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

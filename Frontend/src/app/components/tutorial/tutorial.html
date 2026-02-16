@@ -1,0 +1,42 @@
+<div class="tutorial-overlay" *ngIf="showTutorial">
+  <div class="tutorial-backdrop" (click)="skip()"></div>
+  
+  <div class="tutorial-modal">
+    <button class="close-btn" (click)="skip()" title="Fechar tutorial">✕</button>
+    
+    <div class="tutorial-content">
+      <h2>{{ currentStep?.title }}</h2>
+      <p>{{ currentStep?.description }}</p>
+    </div>
+
+    <div class="tutorial-progress">
+      <div class="progress-dots">
+        <span 
+          *ngFor="let step of [].constructor(totalSteps); let i = index"
+          class="dot"
+          [class.active]="i === currentStepNumber">
+        </span>
+      </div>
+      <span class="step-counter">{{ currentStepNumber + 1 }} / {{ totalSteps }}</span>
+    </div>
+
+    <div class="tutorial-actions">
+      <button 
+        class="btn-secondary" 
+        (click)="previous()" 
+        [disabled]="isFirstStep()">
+        ← Anterior
+      </button>
+      
+      <button class="btn-skip" (click)="skip()">
+        Pular Tutorial
+      </button>
+      
+      <button 
+        class="btn-primary" 
+        (click)="next()">
+        {{ isLastStep() ? 'Finalizar' : 'Próximo →' }}
+      </button>
+    </div>
+  </div>
+</div>
